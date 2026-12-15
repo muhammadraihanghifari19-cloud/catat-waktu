@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F766E">
+<title>Catat Waktu</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #F3F4F6; color: #111827; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  #app { max-width: 480px; margin: 0 auto; padding: 12px 12px 40px; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  h1 { font-size: 22px; margin: 6px 0 12px; }
+  .lbl { font-size: 13px; font-weight: 700; color: #6B7280; margin: 14px 0 6px; }
+  .sub { font-size: 13px; color: #6B7280; margin-top: 6px; }
+  .top { display: flex; justify-content: space-between; font-size: 13px; color: #6B7280; margin-bottom: 8px; }
+  .now { width: 100%; border: 0; border-radius: 16px; color: #fff; padding: 12px; text-align: center; display: block; margin-bottom: 10px; }
+  .now small { display: block; font-size: 12px; opacity: .85; }
+  .now b { display: block; font-size: 30px; margin: 2px 0; }
+  .now span { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .now.kosong { background: #fff; color: #6B7280; border: 2px dashed #D1D5DB; font-size: 18px; padding: 26px 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid + .grid { margin-top: 10px; }
+  .kat { min-height: 84px; border-radius: 14px; border: 2px solid var(--c); background: var(--b); color: var(--c); font-size: 20px; font-weight: 700; }
+  .kat.on { border-width: 5px; box-shadow: inset 0 0 0 2px #fff; }
+  .kat:active { transform: scale(.97); }
+  .grid.kecil .kat { min-height: 58px; font-size: 17px; }
+  .log { background: #fff; border-radius: 12px; padding: 4px 10px 6px; margin-top: 12px; }
+  .log .lbl { margin: 8px 0 2px; }
+  .row { width: 100%; display: grid; grid-template-columns: 76px 1fr 56px; gap: 6px; border: 0; background: none; padding: 9px 0; border-top: 1px solid #F3F4F6; text-align: left; font-size: 15px; }
+  .row span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .aksi { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+  .link { border: 0; background: none; padding: 10px 4px; font-size: 15px; color: #0F766E; }
+  .link.merah { color: #DC2626; }
+  .link.tebal { font-weight: 700; color: #111827; }
+  .inp { width: 100%; padding: 11px 12px; border: 1px solid #D1D5DB; border-radius: 10px; background: #fff; font-size: 16px; }
+  .inp.kecil { padding: 7px 9px; font-size: 14px; }
+  .btn { width: 100%; border: 0; border-radius: 12px; padding: 15px; font-size: 17px; font-weight: 700; background: #0F766E; color: #fff; margin-top: 10px; }
+  .btn.garis { background: #fff; color: #0F766E; border: 2px solid #0F766E; }
+  .btn.merah { background: #fff; color: #DC2626; border: 2px solid #FCA5A5; }
+  .chips { display: flex; gap: 8px; }
+  .chip { flex: 1; padding: 13px 6px; border-radius: 12px; border: 2px solid #D1D5DB; background: #fff; font-size: 16px; font-weight: 700; color: #4B5563; }
+  .chip.on { border-color: #0F766E; background: #F0FDFA; color: #0F766E; }
+  .kartu { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .judul { font-size: 18px; font-weight: 700; }
+  .bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin: 12px 0; background: #E5E7EB; }
+  .bar i { display: block; height: 100%; }
+  .besar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .besar div { background: #F0FDFA; border-radius: 12px; padding: 10px; text-align: center; }
+  .besar b { display: block; font-size: 28px; color: #0F766E; }
+  .besar span { font-size: 13px; color: #4B5563; }
+  .tb { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 15px; }
+  .tb td { padding: 7px 0; border-top: 1px solid #F3F4F6; }
+  .tb td:nth-child(2), .tb td:nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
+  .tb tr.abu td { color: #9CA3AF; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
+  .dua { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .dua label { font-size: 13px; color: #6B7280; }
+  .hrow { display: grid; grid-template-columns: 64px 1fr 50px; gap: 6px; align-items: center; padding: 8px 0; border-top: 1px solid #F3F4F6; font-size: 14px; }
+  .hrow select { padding: 6px; border: 1px solid #D1D5DB; border-radius: 8px; background: #fff; }
+  .hrow span:nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
+  .hrow input { grid-column: 2 / 4; }
+  .sesi { width: 100%; text-align: left; border: 0; background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; font-size: 15px; }
+  .ov { position: fixed; inset: 0; background: rgba(17, 24, 39, .45); display: flex; align-items: flex-end; justify-content: center; z-index: 9; }
+  .sheet { background: #fff; width: 100%; max-width: 480px; border-radius: 18px 18px 0 0; padding: 14px 12px 22px; }
+  .sheet textarea { width: 100%; min-height: 90px; padding: 10px; border: 1px solid #D1D5DB; border-radius: 10px; font-size: 16px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+'use strict';
+const KEY = 'catatWaktu.v1';
+const CATS = {
+  hitung: { n: 'Hitung', c: '#0F766E', b: '#F0FDFA' },
+  rapiK: { n: 'Rapi kecil', c: '#4D7C0F', b: '#F7FEE7' },
+  rapiB: { n: 'Rapi besar', c: '#EA580C', b: '#FFF7ED' },
+  cari: { n: 'Cari SKU', c: '#7C3AED', b: '#F5F3FF' },
+  jalan: { n: 'Jalan', c: '#2563EB', b: '#EFF6FF' },
+  lain: { n: 'Lainnya', c: '#B45309', b: '#FFFBEB' },
+  skip: { n: '? Terlewat', c: '#6B7280', b: '#F3F4F6' },
+  jeda: { n: 'Jeda', c: '#6B7280', b: '#F9FAFB' }
+};
+const MAIN = ['hitung', 'rapiK', 'rapiB', 'cari', 'jalan', 'lain'];
+const ALL = [...MAIN, 'skip', 'jeda'];
+const AREAS = ['Display', 'Storage', 'Campur'];
+
+const st = load();
+const ui = { view: st.aktif ? 'catat' : 'awal', pilih: null, catatan: false, catatanT: 0, lihat: null };
+
+function load() {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY));
+    if (v && Array.isArray(v.sesi)) return Object.assign({ aktif: null, pref: { area: 'Display', petugas: '' } }, v);
+  } catch (e) { /* data rusak: mulai kosong */ }
+  return { aktif: null, sesi: [], pref: { area: 'Display', petugas: '' } };
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(st)); }
+  catch (e) { alert('Penyimpanan HP penuh. Unduh CSV lalu hapus sesi lama.'); }
+}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const jam = t => { const d = new Date(t); return pad(d.getHours()) + '.' + pad(d.getMinutes()) + '.' + pad(d.getSeconds()); };
+const jamC = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+const tgl = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+function dur(ms) {
+  const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return h ? h + ':' + pad(m) + ':' + pad(x) : m + ':' + pad(x);
+}
+const pct = (a, b) => b > 0 ? Math.round(a / b * 100) + '%' : '–';
+const num = v => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return x > 0 ? x : 0; };
+const koma = x => x.toFixed(1).replace('.', ',');
+
+// Durasi kegiatan ke-i = sampai kegiatan berikutnya dimulai, atau sampai sesi selesai.
+function durasi(s, i) { const e = s.entries; return (i + 1 < e.length ? e[i + 1].t : (s.end || Date.now())) - e[i].t; }
+function ringkas(s) {
+  const tot = {}; let ukur = 0, semua = 0;
+  s.entries.forEach((e, i) => {
+    const d = durasi(s, i); tot[e.cat] = (tot[e.cat] || 0) + d; semua += d;
+    if (e.cat !== 'skip' && e.cat !== 'jeda') ukur += d;
+  });
+  return { tot, ukur, semua };
+}
+function perSku(s) {
+  const r = ringkas(s), out = [];
+  if (num(s.sku)) out.push(koma(r.ukur / 60000 / num(s.sku)) + ' menit per SKU');
+  if (num(s.koor)) out.push(koma(r.ukur / 60000 / num(s.koor)) + ' menit per koordinat');
+  return out.length ? out.join(' · ') : 'Isi kalau tahu, untuk menit per SKU.';
+}
+const sesiLihat = () => st.sesi.find(x => x.id === ui.lihat);
+const sesiUbah = () => (ui.view === 'catat' ? st.aktif : sesiLihat());
+const getar = () => { try { navigator.vibrate && navigator.vibrate(25); } catch (e) { /* abaikan */ } };
+
+/* ---------- layar tetap menyala ---------- */
+let lock = null;
+async function kunciLayar() {
+  try {
+    if ('wakeLock' in navigator && !lock) {
+      lock = await navigator.wakeLock.request('screen');
+      lock.addEventListener('release', () => { lock = null; });
+    }
+  } catch (e) { /* tidak didukung */ }
+}
+function lepasLayar() { try { if (lock) lock.release(); } catch (e) { /* abaikan */ } lock = null; }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.aktif) kunciLayar(); });
+
+/* ---------- aksi ---------- */
+function mulai() {
+  const p = st.pref;
+  st.aktif = { id: Date.now(), area: p.area, petugas: (p.petugas || '').trim(), start: Date.now(), end: null, entries: [], notes: [], sku: '', koor: '' };
+  save(); ui.view = 'catat'; kunciLayar(); render();
+}
+function ketuk(cat) {
+  const s = st.aktif; if (!s) return;
+  const last = s.entries[s.entries.length - 1];
+  if (last && last.cat === cat && cat !== 'lain') return;
+  s.entries.push({ t: Date.now(), cat, label: '' });
+  getar(); save(); render();
+}
+function batal() {
+  const s = st.aktif; if (!s || !s.entries.length) return;
+  const e = s.entries[s.entries.length - 1];
+  if (!confirm('Hapus "' + CATS[e.cat].n + '" mulai ' + jam(e.t) + '? Waktunya ikut kegiatan sebelumnya.')) return;
+  s.entries.pop(); save(); render();
+}
+function ubah(cat) {
+  const s = sesiUbah(); if (!s || ui.pilih === null) return;
+  s.entries[ui.pilih].cat = cat; ui.pilih = null; save(); render();
+}
+function selesai() {
+  const s = st.aktif; if (!s) return;
+  if (!s.entries.length) {
+    if (confirm('Belum ada catatan. Batalkan sesi?')) { st.aktif = null; save(); lepasLayar(); ui.view = 'awal'; render(); }
+    return;
+  }
+  if (!confirm('Selesaikan sesi?')) return;
+  s.end = Date.now(); st.sesi.unshift(s); st.aktif = null; save(); lepasLayar();
+  ui.view = 'hasil'; ui.lihat = s.id; render();
+}
+function lanjut() {
+  if (st.aktif) { alert('Masih ada sesi yang berjalan.'); return; }
+  const k = st.sesi.findIndex(x => x.id === ui.lihat); if (k < 0) return;
+  const s = st.sesi.splice(k, 1)[0];
+  // Waktu sejak sesi ditutup dicatat sebagai jeda, supaya tidak masuk kegiatan terakhir.
+  s.entries.push({ t: s.end, cat: 'jeda', label: 'sesi ditutup' });
+  s.end = null; st.aktif = s; save(); ui.view = 'catat'; kunciLayar(); render();
+}
+function hapus() {
+  const s = sesiLihat(); if (!s) return;
+  if (!confirm('Hapus sesi ini dari HP? Unduh CSV dulu kalau masih perlu.')) return;
+  st.sesi = st.sesi.filter(x => x.id !== s.id); save(); ui.view = 'awal'; render();
+}
+function simpanCatatan() {
+  const v = ($('#teksCatatan') || {}).value || '';
+  if (v.trim() && st.aktif) { st.aktif.notes.push({ t: ui.catatanT, text: v.trim() }); save(); }
+  ui.catatan = false; render();
+}
+
+/* ---------- CSV ---------- */
+const cel = v => { v = String(v == null ? '' : v); return /[;"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function csv(list) {
+  const rows = [['sesi', 'tanggal', 'area', 'petugas', 'no', 'mulai', 'selesai', 'detik', 'kegiatan', 'keterangan', 'sku_selesai', 'koordinat_selesai']];
+  for (const s of list) {
+    const id = tgl(s.start) + ' ' + jamC(s.start).slice(0, 5);
+    s.entries.forEach((e, i) => {
+      const d = durasi(s, i);
+      rows.push([id, tgl(s.start), s.area, s.petugas, i + 1, jamC(e.t), jamC(e.t + d), Math.round(d / 1000), CATS[e.cat].n, e.label, s.sku, s.koor]);
+    });
+    s.notes.forEach(x => rows.push([id, tgl(s.start), s.area, s.petugas, '', jamC(x.t), '', '', 'Catatan', x.text, s.sku, s.koor]));
+  }
+  return rows.map(r => r.map(cel).join(';')).join('\r\n');
+}
+async function kirim(list, nama) {
+  const blob = new Blob(['\ufeff' + csv(list)], { type: 'text/csv;charset=utf-8' });
+  try {
+    const file = new File([blob], nama, { type: 'text/csv' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: nama }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nama;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const namaFile = s => 'catat-waktu-' + tgl(s.start) + '-' + jamC(s.start).slice(0, 5).replace(':', '') + '-' + s.area.toLowerCase() + '.csv';
+
+/* ---------- tampilan ---------- */
+function btnKat(k, on, act) {
+  const c = CATS[k];
+  return `<button class="kat${on ? ' on' : ''}" style="--c:${c.c};--b:${c.b}" data-act="${act}" data-cat="${k}">${esc(c.n)}</button>`;
+}
+function vAwal() {
+  const p = st.pref;
+  let h = '<h1>Catat Waktu</h1>';
+  h += '<div class="lbl">Area</div><div class="chips">' + AREAS.map(a => `<button class="chip${p.area === a ? ' on' : ''}" data-act="area" data-v="${a}">${a}</button>`).join('') + '</div>';
+  h += `<div class="lbl">Petugas (inisial, boleh kosong)</div><input id="petugas" class="inp" value="${esc(p.petugas)}" autocomplete="off">`;
+  h += '<button class="btn" data-act="mulai">Mulai sesi</button>';
+  if (st.sesi.length) {
+    h += `<div class="lbl">Sesi tersimpan di HP ini (${st.sesi.length})</div>`;
+    h += st.sesi.map(s => {
+      const r = ringkas(s);
+      return `<button class="sesi" data-act="lihat" data-id="${s.id}"><span>${tgl(s.start)} ${jam(s.start).slice(0, 5)} · ${esc(s.area)}${s.petugas ? ' · ' + esc(s.petugas) : ''}</span><span><b>${pct(r.tot.hitung || 0, r.ukur)}</b> hitung</span></button>`;
+    }).join('');
+    h += '<button class="btn garis" data-act="kirimSemua">Unduh / kirim semua (CSV)</button>';
+  }
+  return h;
+}
+function vCatat() {
+  const s = st.aktif, n = s.entries.length, cur = n ? s.entries[n - 1] : null;
+  let h = `<div class="top"><span>${esc(s.area)}${s.petugas ? ' · ' + esc(s.petugas) : ''} · mulai ${jam(s.start).slice(0, 5)}</span><span>Total <b id="tTotal">0:00</b></span></div>`;
+  if (cur) {
+    const c = CATS[cur.cat];
+    h += `<button class="now" style="background:${c.c}" data-act="pilih" data-i="${n - 1}"><small>Sedang · ketuk untuk ganti</small><b>${esc(c.n)}</b><span id="tNow">0:00</span></button>`;
+    if (cur.cat === 'lain') h += `<input id="labelLain" class="inp" placeholder="Nama kegiatan, misal cek Heron (boleh nanti)" value="${esc(cur.label)}" autocomplete="off" style="margin-bottom:10px">`;
+  } else {
+    h += '<div class="now kosong">Ketuk kegiatan pertama</div>';
+  }
+  h += '<div class="grid">' + MAIN.map(k => btnKat(k, cur && cur.cat === k, 'ketuk')).join('') + '</div>';
+  h += '<div class="grid kecil">' + ['skip', 'jeda'].map(k => btnKat(k, cur && cur.cat === k, 'ketuk')).join('') + '</div>';
+  const prev = [];
+  for (let i = n - 2; i >= 0 && prev.length < 3; i--) prev.push(i);
+  if (prev.length) {
+    h += '<div class="log"><div class="lbl">Sebelumnya · ketuk untuk ganti</div>' + prev.map(i => {
+      const e = s.entries[i], c = CATS[e.cat];
+      return `<button class="row" data-act="pilih" data-i="${i}"><span>${jam(e.t)}</span><span style="color:${c.c};font-weight:700">${esc(c.n)}${e.label ? ' · ' + esc(e.label) : ''}</span><span>${dur(durasi(s, i))}</span></button>`;
+    }).join('') + '</div>';
+  }
+  h += '<div class="aksi"><button class="link merah" data-act="batal">↶ Batal terakhir</button><button class="link" data-act="catatan">+ Catatan</button><button class="link tebal" data-act="selesai">Selesai sesi →</button></div>';
+  if (s.notes.length) h += `<div class="sub">${s.notes.length} catatan tersimpan.</div>`;
+  return h;
+}
+function vHasil() {
+  const s = sesiLihat(); if (!s) { ui.view = 'awal'; return vAwal(); }
+  const r = ringkas(s), T = r.tot, hit = T.hitung || 0, rk = T.rapiK || 0;
+  let h = `<button class="link" data-act="awal">← Kembali</button><div class="kartu"><div class="judul">${esc(s.area)}${s.petugas ? ' · ' + esc(s.petugas) : ''}</div>`;
+  h += `<div class="sub">${tgl(s.start)} · ${jam(s.entries[0].t).slice(0, 5)}–${jam(s.end).slice(0, 5)} · diukur ${dur(r.ukur)}</div>`;
+  h += '<div class="bar">' + ALL.filter(k => T[k]).map(k => `<i style="background:${CATS[k].c};width:${(T[k] / r.semua * 100).toFixed(2)}%"></i>`).join('') + '</div>';
+  h += `<div class="besar"><div><b>${pct(hit, r.ukur)}</b><span>Hitung saja</span></div><div><b>${pct(hit + rk, r.ukur)}</b><span>Hitung + rapi kecil</span></div></div>`;
+  h += '<table class="tb">' + MAIN.map(k => `<tr><td><i class="dot" style="background:${CATS[k].c}"></i>${esc(CATS[k].n)}</td><td>${dur(T[k] || 0)}</td><td><b>${pct(T[k] || 0, r.ukur)}</b></td></tr>`).join('');
+  h += ['skip', 'jeda'].filter(k => T[k]).map(k => `<tr class="abu"><td>${esc(CATS[k].n)} (tidak dihitung)</td><td>${dur(T[k])}</td><td></td></tr>`).join('') + '</table>';
+  h += '<div class="sub">Persen dari waktu diukur, tanpa ? Terlewat dan Jeda.</div>';
+  h += `<div class="dua"><label>SKU selesai<input class="inp" inputmode="decimal" data-f="sku" value="${esc(s.sku)}"></label><label>Koordinat selesai<input class="inp" inputmode="decimal" data-f="koor" value="${esc(s.koor)}"></label></div>`;
+  h += `<div class="sub" id="perSku">${esc(perSku(s))}</div></div>`;
+  h += '<div class="kartu"><div class="lbl" style="margin-top:0">Riwayat · ubah kalau salah</div>' + s.entries.map((e, i) =>
+    `<div class="hrow"><span>${jam(e.t)}</span><select data-f="cat" data-i="${i}">${ALL.map(k => `<option value="${k}"${k === e.cat ? ' selected' : ''}>${esc(CATS[k].n)}</option>`).join('')}</select><span>${dur(durasi(s, i))}</span><input class="inp kecil" data-f="label" data-i="${i}" placeholder="keterangan" value="${esc(e.label)}"></div>`
+  ).join('') + '</div>';
+  if (s.notes.length) h += '<div class="kartu"><div class="lbl" style="margin-top:0">Catatan</div>' + s.notes.map(x => `<div class="sub" style="color:#111827">${jam(x.t)} · ${esc(x.text)}</div>`).join('') + '</div>';
+  h += '<button class="btn" data-act="kirim">Unduh / kirim CSV</button>';
+  h += '<button class="btn garis" data-act="baru">Sesi baru</button>';
+  h += '<button class="btn garis" data-act="lanjut">Lanjutkan sesi ini</button>';
+  h += '<button class="btn merah" data-act="hapus">Hapus sesi</button>';
+  return h;
+}
+function vPilih() {
+  const s = sesiUbah(), e = s && s.entries[ui.pilih]; if (!e) { ui.pilih = null; return ''; }
+  return `<div class="ov" data-act="tutup"><div class="sheet"><div class="lbl" style="margin-top:0">Ganti kegiatan mulai ${jam(e.t)}</div><div class="grid">${ALL.map(k => btnKat(k, e.cat === k, 'ubah')).join('')}</div><button class="link" data-act="tutup" style="width:100%">Batal</button></div></div>`;
+}
+function vCatatan() {
+  return `<div class="ov" data-act="tutup"><div class="sheet"><div class="lbl" style="margin-top:0">Catatan jam ${jam(ui.catatanT)}</div><textarea id="teksCatatan" placeholder="misal area picking ramai"></textarea><button class="btn" data-act="simpanCatatan">Simpan</button><button class="link" data-act="tutup" style="width:100%">Batal</button></div></div>`;
+}
+function render() {
+  let h;
+  if (ui.view === 'catat' && st.aktif) h = vCatat();
+  else if (ui.view === 'hasil') h = vHasil();
+  else { ui.view = 'awal'; h = vAwal(); }
+  if (ui.pilih !== null) h += vPilih();
+  if (ui.catatan) h += vCatatan();
+  $('#app').innerHTML = h;
+  if (ui.catatan) { const t = $('#teksCatatan'); if (t) t.focus(); }
+  tick();
+}
+function tick() {
+  if (ui.view !== 'catat' || !st.aktif) return;
+  const s = st.aktif, n = s.entries.length, a = $('#tNow'), b = $('#tTotal');
+  if (a && n) a.textContent = dur(Date.now() - s.entries[n - 1].t);
+  if (b) b.textContent = n ? dur(Date.now() - s.entries[0].t) : '0:00';
+}
+setInterval(tick, 500);
+
+/* ---------- event ---------- */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]'); if (!el) return;
+  if (el.classList.contains('ov') && ev.target !== el) return; // ketuk di dalam lembar, bukan tombol
+  const d = el.dataset;
+  switch (d.act) {
+    case 'area': st.pref.area = d.v; save(); render(); break;
+    case 'mulai': mulai(); break;
+    case 'ketuk': ketuk(d.cat); break;
+    case 'pilih': ui.pilih = +d.i; render(); break;
+    case 'ubah': ubah(d.cat); break;
+    case 'tutup': ui.pilih = null; ui.catatan = false; render(); break;
+    case 'batal': batal(); break;
+    case 'catatan': ui.catatan = true; ui.catatanT = Date.now(); render(); break;
+    case 'simpanCatatan': simpanCatatan(); break;
+    case 'selesai': selesai(); break;
+    case 'lihat': ui.view = 'hasil'; ui.lihat = +d.id; render(); window.scrollTo(0, 0); break;
+    case 'awal': case 'baru': ui.view = 'awal'; render(); window.scrollTo(0, 0); break;
+    case 'lanjut': lanjut(); break;
+    case 'hapus': hapus(); break;
+    case 'kirim': { const s = sesiLihat(); if (s) kirim([s], namaFile(s)); break; }
+    case 'kirimSemua': kirim(st.sesi.slice().reverse(), 'catat-waktu-semua-' + tgl(Date.now()) + '.csv'); break;
+  }
+});
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id === 'petugas') { st.pref.petugas = t.value; save(); return; }
+  if (t.id === 'labelLain' && st.aktif) { const n = st.aktif.entries.length; if (n) { st.aktif.entries[n - 1].label = t.value; save(); } return; }
+  const s = ui.view === 'hasil' && sesiLihat(); if (!s) return;
+  if (t.dataset.f === 'sku' || t.dataset.f === 'koor') { s[t.dataset.f] = t.value; save(); const p = $('#perSku'); if (p) p.textContent = perSku(s); }
+  else if (t.dataset.f === 'label') { s.entries[+t.dataset.i].label = t.value; save(); }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.dataset.f !== 'cat') return;
+  const s = sesiLihat(); if (!s) return;
+  s.entries[+t.dataset.i].cat = t.value; save(); render();
+});
+
+if (st.aktif) kunciLayar();
+render();
+</script>
+</body>
+</html>
