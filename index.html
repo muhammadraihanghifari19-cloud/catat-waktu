@@ -25,6 +25,7 @@
   .grid + .grid { margin-top: 10px; }
   .kat { min-height: 84px; border-radius: 14px; border: 2px solid var(--c); background: var(--b); color: var(--c); font-size: 20px; font-weight: 700; }
   .kat.on { border-width: 5px; box-shadow: inset 0 0 0 2px #fff; }
+  .kat.lebar { grid-column: 1 / -1; min-height: 64px; }
   .kat:active { transform: scale(.97); }
   .grid.kecil .kat { min-height: 58px; font-size: 17px; }
   .log { background: #fff; border-radius: 12px; padding: 4px 10px 6px; margin-top: 12px; }
@@ -77,13 +78,14 @@ const CATS = {
   hitung: { n: 'Hitung', c: '#0F766E', b: '#F0FDFA' },
   rapiK: { n: 'Rapi kecil', c: '#4D7C0F', b: '#F7FEE7' },
   rapiB: { n: 'Rapi besar', c: '#EA580C', b: '#FFF7ED' },
-  cari: { n: 'Cari SKU', c: '#7C3AED', b: '#F5F3FF' },
+  cariT: { n: 'Cari di titik', c: '#7C3AED', b: '#F5F3FF' },
+  cariS: { n: 'Cari sebaran', c: '#DB2777', b: '#FDF2F8' },
   jalan: { n: 'Jalan', c: '#2563EB', b: '#EFF6FF' },
   lain: { n: 'Lainnya', c: '#B45309', b: '#FFFBEB' },
   skip: { n: '? Terlewat', c: '#6B7280', b: '#F3F4F6' },
   jeda: { n: 'Jeda', c: '#6B7280', b: '#F9FAFB' }
 };
-const MAIN = ['hitung', 'rapiK', 'rapiB', 'cari', 'jalan', 'lain'];
+const MAIN = ['hitung', 'rapiK', 'rapiB', 'jalan', 'cariT', 'cariS', 'lain'];
 const ALL = [...MAIN, 'skip', 'jeda'];
 const AREAS = ['Display', 'Storage', 'Campur'];
 
@@ -93,9 +95,15 @@ const ui = { view: st.aktif ? 'catat' : 'awal', pilih: null, catatan: false, cat
 function load() {
   try {
     const v = JSON.parse(localStorage.getItem(KEY));
-    if (v && Array.isArray(v.sesi)) return Object.assign({ aktif: null, pref: { area: 'Display', petugas: '' } }, v);
+    if (v && Array.isArray(v.sesi)) return migrasi(Object.assign({ aktif: null, pref: { area: 'Display', petugas: '' } }, v));
   } catch (e) { /* data rusak: mulai kosong */ }
   return { aktif: null, sesi: [], pref: { area: 'Display', petugas: '' } };
+}
+// Catatan lama memakai satu kategori "cari". Dipetakan ke "Cari di titik".
+function migrasi(v) {
+  const f = s => { if (s && s.entries) s.entries.forEach(e => { if (e.cat === 'cari') e.cat = 'cariT'; }); };
+  f(v.aktif); v.sesi.forEach(f);
+  return v;
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(st)); }
@@ -231,7 +239,7 @@ const namaFile = s => 'catat-waktu-' + tgl(s.start) + '-' + jamC(s.start).slice(
 /* ---------- tampilan ---------- */
 function btnKat(k, on, act) {
   const c = CATS[k];
-  return `<button class="kat${on ? ' on' : ''}" style="--c:${c.c};--b:${c.b}" data-act="${act}" data-cat="${k}">${esc(c.n)}</button>`;
+  return `<button class="kat${on ? ' on' : ''}${k === 'lain' ? ' lebar' : ''}" style="--c:${c.c};--b:${c.b}" data-act="${act}" data-cat="${k}">${esc(c.n)}</button>`;
 }
 function vAwal() {
   const p = st.pref;
@@ -282,7 +290,7 @@ function vHasil() {
   h += `<div class="besar"><div><b>${pct(hit, r.ukur)}</b><span>Hitung saja</span></div><div><b>${pct(hit + rk, r.ukur)}</b><span>Hitung + rapi kecil</span></div></div>`;
   h += '<table class="tb">' + MAIN.map(k => `<tr><td><i class="dot" style="background:${CATS[k].c}"></i>${esc(CATS[k].n)}</td><td>${dur(T[k] || 0)}</td><td><b>${pct(T[k] || 0, r.ukur)}</b></td></tr>`).join('');
   h += ['skip', 'jeda'].filter(k => T[k]).map(k => `<tr class="abu"><td>${esc(CATS[k].n)} (tidak dihitung)</td><td>${dur(T[k])}</td><td></td></tr>`).join('') + '</table>';
-  h += '<div class="sub">Persen dari waktu diukur, tanpa ? Terlewat dan Jeda.</div>';
+  h += `<div class="sub">Cari total (di titik + sebaran): <b>${pct((T.cariT || 0) + (T.cariS || 0), r.ukur)}</b>. Persen dari waktu diukur, tanpa ? Terlewat dan Jeda.</div>`;
   h += `<div class="dua"><label>SKU selesai<input class="inp" inputmode="decimal" data-f="sku" value="${esc(s.sku)}"></label><label>Koordinat selesai<input class="inp" inputmode="decimal" data-f="koor" value="${esc(s.koor)}"></label></div>`;
   h += `<div class="sub" id="perSku">${esc(perSku(s))}</div></div>`;
   h += '<div class="kartu"><div class="lbl" style="margin-top:0">Riwayat · ubah kalau salah</div>' + s.entries.map((e, i) =>
